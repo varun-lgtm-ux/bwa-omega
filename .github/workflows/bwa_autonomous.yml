@@ -1,0 +1,68 @@
+name: BWA-Omega 24x7 Autonomous Weather Engine
+
+on:
+  schedule:
+    - cron: '45 0,6,12,18 * * *'
+  workflow_dispatch:
+    inputs:
+      force_telegram_test:
+        description: 'Send an immediate Telegram test briefing from GitHub Cloud'
+        required: false
+        default: 'false'
+        type: choice
+        options: ['false', 'true']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: bwa-omega-prod
+  cancel-in-progress: false
+
+jobs:
+  run-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout BWA-Omega repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run BWA-Omega v1.2 Engine
+        env:
+          BWA_ROOT: ${{ github.workspace }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_TELEGRAM_TEST: ${{ inputs.force_telegram_test }}
+        run: python src/bwa_engine.py
+      - name: Verify Data Freshness & Health Check
+        run: |
+          python -c "import json, sys; h = json.load(open('dashboard/health.json')); print(json.dumps(h, indent=2)); sys.exit(0 if h.get('status') == 'HEALTHY' else 1)"
+      - name: Commit updated database & live dashboard
+        run: |
+          git config user.name "bwa-omega-bot"
+          git config user.email "bwa-omega-bot@users.noreply.github.com"
+          git add data/bwa_omega.db dashboard/index.html dashboard/health.json dashboard/bwa_omega_forecast.png models/
+          git diff --staged --quiet || git commit -m "chore(auto): BWA-Omega v1.2 Bagalwad update"
+          git push
+      - name: Upload dashboard artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dashboard
+
+  deploy-pages:
+    needs: run-engine
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy live BWA-Omega dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
