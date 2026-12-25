@@ -3,19 +3,19 @@
   "version": "1.2",
   "location": "Bagalwad, Sirwar Taluk, Raichur, Karnataka",
   "status": "HEALTHY",
-  "updated_at_utc": "2026-12-25T01:46:46+00:00",
-  "updated_at_ist": "2026-12-25 07:16 IST",
-  "agencies_ok": 5,
+  "updated_at_utc": "2026-12-25T07:54:04+00:00",
+  "updated_at_ist": "2026-12-25 13:24 IST",
+  "agencies_ok": 4,
   "ensembles_ok": 2,
-  "agro_ok": true,
+  "agro_ok": false,
   "metar_ok": true,
   "ksndmc_ok": true,
   "nowcast": {
     "storm_tier": "LOW",
-    "max_cape_6h_j_kg": 0.0,
-    "min_li_6h": 6.9,
-    "metar_pressure_delta_hpa": 1.0,
-    "metar_max_wind_kph": 9.3
+    "max_cape_6h_j_kg": null,
+    "min_li_6h": null,
+    "metar_pressure_delta_hpa": -2.8,
+    "metar_max_wind_kph": 22.2
   },
   "ai_artifacts": [
     "bagalwad_proxy_tmax_best.joblib",
@@ -24,6 +24,6 @@
   "weighting_mode": "equal_warmup (<7 verified KSNDMC days)",
   "consensus_days_forecasted": 6,
   "verified_log_rows": 20,
-  "db_size_bytes": 8359936,
+  "db_size_bytes": 8548352,
   "urgent_alerts_next_72h": []
 }
